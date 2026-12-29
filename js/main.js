@@ -108,7 +108,6 @@ const Interact={current:null,prog:0,
     const pr=$('prompt');if(it){pr.hidden=false;$('promptText').textContent=(TOUCH?'':'[E] ')+it.label;$('promptBar').style.width=clamp(progress,0,1)*100+'%';}else pr.hidden=true;
     $('cross').classList.toggle('on',!!it);return pushing;}
 };
-
 /* ---------- antarmuka ---------- */
 const UI={
   toast(msg,kind=''){if(App.state==='menu')return;const box=$('toasts');const d=document.createElement('div');d.className='toast '+kind;d.textContent=msg;box.prepend(d);while(box.children.length>4)box.lastChild.remove();setTimeout(()=>d.remove(),kind==='bad'?8000:5500);},
@@ -203,7 +202,10 @@ const App={state:'menu',zoom:-1,scale:1,time:0,speed:1,scrT:0,scrI:0,VP:null,
         if(this.state==='cctv'){const z=Sim.inZone().length;const stamp=`2026-12-28 ${Sim.clockText()}:${String(Math.floor(this.time%60)).padStart(2,'0')}`;document.querySelectorAll('.cam .ts').forEach(e=>e.textContent=stamp);$('camStatus').textContent=z?`⚠ TERDETEKSI ${z} kendaraan di area rel: ${Sim.inZone().map(v=>VTYPES[v.type].name).join(', ')}`:'Area rel: tidak ada kendaraan';$('camStatus').classList.toggle('warn',!!z);}}}
   },
   boot(){
-    try{GFX.init($('gl'));}catch(e){$('err').hidden=false;$('err').textContent='Game tidak bisa dimulai: '+e.message;return;}
+    if(this.booting||this.booted)return;
+    this.booting=true;
+    try{
+    GFX.init($('gl'));
     const W=buildWorld();postFurnitureWalls(W);Sim.init(W);Hand.init(W.root);Input.init($('gl'));this.applyQuality();
     const click=(id,fn)=>$(id).addEventListener('click',()=>{Audio3.start();Audio3.click();fn();});
     click('play',()=>UI.show('dinas'));click('dinas1',()=>this.startShift());click('backDinas',()=>UI.show('menu'));
@@ -225,14 +227,63 @@ const App={state:'menu',zoom:-1,scale:1,time:0,speed:1,scrT:0,scrI:0,VP:null,
     click('callPPKA',()=>{UI.close();Audio3.phoneDial();setTimeout(()=>{Audio3.radio();const t=Sim.trains.find(t=>t.head<0);UI.toast(t?`PPKA: ${TRAINS[t.type].name} sedang menuju perlintasan Anda.`:'PPKA: belum ada kereta di petak jalan Anda.','train');},1500);});
     click('phoneClose',()=>UI.close());
     if(TOUCH)document.body.classList.add('touch');
-    const rot=()=>{$('rotate').hidden=!(TOUCH&&innerHeight>innerWidth)||this.rotOk;};addEventListener('resize',rot);rot();click('rotOk',()=>{this.rotOk=true;rot();});
+    const rot=()=>{$('rotate').hidden=!(TOUCH&&innerHeight>innerWidth);};
+    addEventListener('resize',rot);addEventListener('orientationchange',rot);document.addEventListener('fullscreenchange',rot);rot();
+    $('rotOk').addEventListener('click',async()=>{
+      Audio3.start();Audio3.click();
+      const root=document.documentElement;
+      let fullscreen=false,locked=false;
+      try{
+        if(!document.fullscreenElement){
+          const request=root.requestFullscreen?root.requestFullscreen({navigationUI:'hide'}):root.webkitRequestFullscreen?.();
+          if(request)await request;
+        }
+        fullscreen=!!(document.fullscreenElement||document.webkitFullscreenElement);
+      }catch(e){console.warn('Fullscreen tidak tersedia:',e);}
+      try{
+        if(screen.orientation?.lock){await screen.orientation.lock('landscape');locked=true;}
+      }catch(e){console.warn('Kunci orientasi landscape tidak tersedia:',e);}
+      if(innerHeight>innerWidth){
+        $('rotateHint').textContent='Browser belum bisa memutar layar otomatis. Silakan putar ponsel ke posisi mendatar, lalu tekan tombol ini lagi jika diperlukan.';
+        $('rotOk').textContent='COBA LAGI';
+      }else{
+        $('rotateHint').textContent=fullscreen?'Fullscreen aktif. Selamat bermain!':'Layar sudah mendatar. Jika belum fullscreen, gunakan menu browser untuk layar penuh.';
+      }
+      rot();
+    });
     document.addEventListener('visibilitychange',()=>{if(document.hidden){if(this.state==='play'||this.state==='cctv'||this.state==='phone')UI.pause();else Audio3.suspend(true);}else if(this.state==='menu')Audio3.suspend(false);});
     let last=performance.now(),acc=0,n=0;
     const loop=now=>{const dt=Math.min(.05,(now-last)/1000);acc+=now-last;last=now;n++;
       if(n>=90){const fps=1000/(acc/n);this.fps=fps;if(fps<27&&this.scale>.55)this.scale-=.1;else if(fps>52&&this.scale<1)this.scale+=.1;acc=0;n=0;}
       this.frame(dt);requestAnimationFrame(loop);};
     requestAnimationFrame(loop);$('loading').remove();
+    this.booted=true;
+    }catch(e){
+      console.error('PJL boot failed:',e);
+      this.booting=false;
+      const loading=$('loading'),err=$('err');
+      if(loading)loading.hidden=true;
+      if(err){
+        err.hidden=false;
+        err.textContent='Game gagal dimulai: '+(e&&e.message?e.message:String(e))+
+          ' — Muat ulang halaman. Jika masalah berulang, periksa dukungan WebGL 2 pada browser.';
+      }
+    }
   }
 };
 window.PJL={App,Sim,Player,UI,Audio3,GFX,Interact,Input};
+window.addEventListener('error',e=>{
+  console.error('PJL runtime error:',e.error||e.message);
+  const loading=$('loading'),err=$('err');
+  if(loading&&loading.isConnected)loading.hidden=true;
+  if(err&&err.hidden){
+    err.hidden=false;
+    err.textContent='Terjadi kesalahan saat memuat game: '+(e.message||'Kesalahan JavaScript')+
+      '. Muat ulang halaman. Jika berulang, kirimkan pesan ini untuk diperiksa.';
+  }
+});
+window.addEventListener('unhandledrejection',e=>{
+  console.error('PJL async error:',e.reason);
+});
 addEventListener('load',()=>setTimeout(()=>App.boot(),30));
+      
