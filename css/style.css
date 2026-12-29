@@ -6,8 +6,8 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 h1,h2,.btn,#clock,#grade{font-family:'Barlow Condensed','Arial Narrow',system-ui,sans-serif}
 .screen{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;background:rgba(8,13,20,.55);overflow:auto;touch-action:pan-y}
 .screen>*{flex-shrink:0}
-#menu{align-items:flex-start;justify-content:center;padding-left:max(24px,7vw);background:linear-gradient(90deg,rgba(6,10,16,.88),rgba(6,10,16,.45) 45%,transparent 75%)}
-h1{font-size:clamp(42px,9vw,92px);line-height:.9;letter-spacing:.01em;font-weight:800}
+#menu{align-items:flex-start;justify-content:center;padding-left:max(24px,calc(var(--vw,1vw)*7));background:linear-gradient(90deg,rgba(6,10,16,.88),rgba(6,10,16,.45) 45%,transparent 75%)}
+h1{font-size:clamp(42px,calc(var(--vw,1vw)*9),92px);line-height:.9;letter-spacing:.01em;font-weight:800}
 h1 span{color:#ffc21a;display:block}
 h2{font-size:30px;font-weight:700}
 .sub{color:#b9c4cc;max-width:34em}
@@ -31,8 +31,8 @@ label.set input,label.set select{width:52%;background:#0d141c;border:1px solid #
 #comm i.on{background:#ff9d0a;box-shadow:0 0 10px 3px #ff9d0a;animation:bl .5s steps(2) infinite}
 @keyframes bl{50%{opacity:.25}}
 #trainInfo{white-space:pre-line;font-size:12px;background:#0a1118cc;padding:3px 8px;border-radius:4px;max-width:260px}
-#hint{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:#0a1118d0;border-left:4px solid #ffc21a;padding:5px 12px;border-radius:3px;font-size:13px;font-weight:600;max-width:42vw;text-align:center}
-#toasts{position:absolute;right:calc(8px + env(safe-area-inset-right));top:52px;display:flex;flex-direction:column;gap:5px;width:min(300px,32vw);align-items:flex-end}
+#hint{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:#0a1118d0;border-left:4px solid #ffc21a;padding:5px 12px;border-radius:3px;font-size:13px;font-weight:600;max-width:calc(var(--vw,1vw)*42);text-align:center}
+#toasts{position:absolute;right:calc(8px + env(safe-area-inset-right));top:52px;display:flex;flex-direction:column;gap:5px;width:min(300px,calc(var(--vw,1vw)*32));align-items:flex-end}
 .toast{background:#0d151ee6;padding:5px 10px;border-radius:4px;border-right:4px solid #8a9aa8;font-size:12.5px}
 .toast.good{border-color:#35c46a}.toast.bad{border-color:#ff4238;background:#3a0f0fe6}.toast.warn{border-color:#ffb31a}.toast.train{border-color:#3aa0ff}
 #bPause{position:absolute;right:calc(8px + env(safe-area-inset-right));top:8px;background:#0a1118cc;border:1px solid #556;border-radius:4px;padding:6px 14px;font-weight:700}
@@ -72,3 +72,30 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:3px 6px;b
 @media (max-height:460px){h1{font-size:44px}.btn{font-size:18px;padding:6px 18px;min-width:180px}#clock{font-size:28px}.slot{width:50px;height:50px}.card{padding:12px 16px;gap:6px}h2{font-size:22px}#toasts{font-size:11px}.toast{font-size:11px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
+.chips{display:flex;gap:4px}
+.ib{position:absolute;right:calc(8px + env(safe-area-inset-right));width:44px;height:44px;border-radius:6px;border:1px solid #667;background:#0a1118cc;font-size:21px}
+#bRadio{top:52px}#bBook{top:102px}
+.ib i{position:absolute;right:-5px;top:-5px;min-width:18px;height:18px;border-radius:9px;background:#e0261c;font:700 11px/18px system-ui;font-style:normal;padding:0 4px}
+#toasts{right:calc(60px + env(safe-area-inset-right))}
+#banner{position:absolute;left:50%;top:44px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;background:#0d1f3ce8;border:1px solid #3aa0ff;border-radius:5px;padding:4px 14px;font-size:12px;max-width:calc(var(--vw,1vw)*44);text-align:center}
+#banner b{font:800 17px 'Barlow Condensed','Arial Narrow',sans-serif;color:#ffd21a;letter-spacing:.03em}
+.loc{display:flex;flex-direction:column;text-align:left;padding:9px 14px;background:#16212c;border:2px solid #4a5a68;border-radius:5px}
+.loc:hover,.loc:focus-visible{border-color:#ffc21a;outline:none}.loc b{font-size:17px;color:#ffc21a}.loc span{font-size:13px;color:#b9c4cc}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rcard{max-height:calc(var(--vh,1vh)*96);border-color:#5b6b57;background:#141a15}
+.freq{font:700 13px ui-monospace,monospace;background:#0b2416;color:#5dffa0;padding:3px 8px;border-radius:3px}
+#radioLog{height:min(230px,calc(var(--vh,1vh)*38));overflow:auto;background:#07120c;border:1px solid #2d4634;border-radius:4px;padding:6px;touch-action:pan-y;user-select:text}
+.rm{margin-bottom:6px;font-size:13px}.rm b{color:#5dffa0;font-size:11px}.rm.me{text-align:right}.rm.me b{color:#ffc21a}
+#radioReply .btn{font-size:14px;padding:7px 10px}
+.paper{width:min(680px,100%);max-height:calc(var(--vh,1vh)*96);display:flex;flex-direction:column;gap:6px;background:#efe6cd;color:#2a2418;border-radius:4px 10px 10px 4px;border-left:16px solid #5a1f1f;padding:12px 16px;box-shadow:0 8px 30px #0009}
+.paper .btn{background:#5a1f1f;border-color:#5a1f1f;color:#fff;font-size:14px;min-width:0}
+.tabs{display:flex;gap:4px;border-bottom:2px solid #5a1f1f}.tab{background:#ddd0ad;color:#2a2418;border:0;border-radius:5px 5px 0 0;padding:7px 12px;font-weight:700}.tab.on{background:#5a1f1f;color:#fff}
+#bookBody{height:min(300px,calc(var(--vh,1vh)*58));overflow:auto;font-size:13px;touch-action:pan-y;background:repeating-linear-gradient(#efe6cd 0 23px,#cbbd98 23px 24px);background-attachment:local;line-height:24px}
+#bookBody summary{font-weight:700;cursor:pointer}#bookBody details>div{padding-left:18px}#bookBody .row{justify-content:flex-start;line-height:1.2;padding:4px 0}
+@media (max-height:460px){.ib{width:40px;height:40px;font-size:18px}#bRadio{top:48px}#bBook{top:92px}#banner{top:40px;font-size:11px}#banner b{font-size:14px}#tl{gap:3px}#trainInfo{font-size:11px;max-width:210px}#toasts{top:8px;right:calc(58px + env(safe-area-inset-right));width:calc(var(--vw,1vw)*23)}}
+
+/* tampilan diputar paksa saat peramban tidak bisa mengunci orientasi */
+body.rot90{position:fixed;left:0;top:0;transform-origin:0 0}
+body.rot90 #radioLog,body.rot90 #bookBody,body.rot90 .screen,body.rot90 .card{touch-action:auto}
+#radioLog:empty::after{content:"Belum ada percakapan. Info kereta dari PPKA akan muncul di sini.";color:#7fae8a;font-size:13px}
+@media (max-height:460px){#banner{max-width:calc(var(--vw,1vw)*40)}}
