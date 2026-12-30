@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>PJL Simulator</title>
+<meta name="claude:search" content="PJL Simulator adalah game 3D di browser tentang petugas penjaga perlintasan kereta api di Indonesia. Pemain menutup dan membuka palang, memantau CCTV, memberi semboyan, dan menangani kejadian. Kontrol keyboard atau layar sentuh.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="menu" class="screen">
+  <a class="join" id="joinWA" href="https://whatsapp.com/channel/0029VbDlzlq2phHNpX6Suo24" target="_blank" rel="noopener noreferrer">📢 Join saluran untuk informasi update</a>
+  <h1>PJL<span>SIMULATOR</span></h1><div class="rail"></div>
+  <p class="sub">Jaga perlintasan sebidang dari fajar sampai malam.</p>
+  <button class="btn primary" id="play">PLAY</button>
+  <button class="btn" id="openSettings">SETTINGS</button>
+  <button class="btn" id="openAbout">ABOUT</button>
+</div>
+<div id="lokasi" class="screen" hidden><div class="card">
+  <h2>Pilih Lokasi Perlintasan</h2>
+  <button class="loc" data-loc="A"><b>A • Perkotaan</b><span>Ruko, gedung, jalan padat, warga ramai. Banyak KRL.</span></button>
+  <button class="loc" data-loc="B"><b>B • Pinggiran Kota</b><span>Lokasi utama: permukiman, pepohonan, jalan lebar.</span></button>
+  <button class="loc" data-loc="C"><b>C • Kawasan Industri</b><span>Gudang, pabrik, banyak truk dan kereta barang.</span></button>
+  <button class="btn small" id="backLoc">Kembali</button>
+</div></div>
+<div id="dinas" class="screen" hidden><div class="card">
+  <h2>Pilih Dinas</h2>
+  <p class="sub" id="dinasInfo"></p>
+  <button class="btn primary" id="dinas1">DINAS</button>
+  <button class="btn small" id="backDinas">Kembali</button>
+</div></div>
+<div id="settings" class="screen" hidden><div class="card">
+  <h2>Settings</h2>
+  <label class="set">Volume <input type="range" id="sVol" min="0" max="100"></label>
+  <label class="set">Kualitas grafis <select id="sQual"><option value="rendah">Rendah</option><option value="sedang">Sedang</option><option value="tinggi">Tinggi</option><option value="ultra">Ultra</option></select></label>
+  <label class="set">Sensitivitas kamera <input type="range" id="sSens" min="40" max="220"></label>
+  <label class="set">Lama satu shift <select id="sDur"><option value="25">Singkat (±25 menit)</option><option value="48">Normal (±48 menit)</option><option value="65">Panjang (±65 menit)</option></select></label>
+  <label class="set">Sirene saat tutup palang <select id="sSir"><option value="selalu">Selalu otomatis</option><option value="kadang">Kadang otomatis</option></select></label>
+  <label class="set">Suara petugas radio <select id="sVoice"><option value="ya">Bicara (jika didukung)</option><option value="tidak">Hanya teks &amp; derau</option></select></label>
+  <p class="sub">Lama shift dan mode sirene berlaku mulai dinas berikutnya.</p>
+  <button class="btn small" id="backSettings">Simpan</button>
+</div></div>
+<div id="about" class="screen" hidden><div class="card">
+  <h2>About</h2>
+  <p><b>Prosedur:</b> alarm berbunyi dan lampu KIRI/KANAN menyala → tekan TUTUP PALANG → awasi jalur (CCTV) → angkat semboyan HIJAU untuk kereta → setelah lewat tekan BUKA PALANG.</p>
+  <p><b>Bahaya di rel:</b> dorong kendaraan keluar, atau angkat semboyan MERAH sedini mungkin. Kereta butuh jarak jauh untuk berhenti.</p>
+  <p><b>Awas:</b> kereta tidak berhenti sendiri. Jika palang tidak ditutup dan ada yang tertemper, Anda ditahan polisi.</p>
+  <p><b>Rekan jaga:</b> Mas Bagas datang siang dan sore. Ngobrol sampai akrab, lalu minta dia menjaga palang.</p>
+  <p><b>Rani:</b> sering mampir siang dan sore. Dekati untuk mengobrol.</p>
+  <p><b>Cuaca:</b> ketuk label cuaca di layar (atau tombol T) untuk memilih.</p>
+  <p><b>Desktop:</b> WASD, mouse, Shift lari, E interaksi (tahan untuk mendorong), 1–3 inventory, F/klik pakai alat, C CCTV di dalam pos, R radio, B buku laporan, Esc jeda.</p>
+  <p><b>Ponsel:</b> joystick kiri, geser kanan untuk melihat, tombol INTERAKSI, LARI, hotbar.</p>
+  <p><b>Model 3D:</b> CC 201 oleh hafi3D (CC-BY-4.0) · CC 206 oleh pucohensap (CC-BY-4.0) · warung oleh reihan219 (CC-BY-4.0) · bus oleh Jean-llace cars / JeanWallace10 (CC-BY-4.0) · taksi oleh asian3dmodel (CC-BY-4.0) · Honda Sonic 150R oleh RevArtworks · bajaj oleh Batrish. · angkot oleh ArtDha (CC-BY-4.0) · truk oleh Cubic Studio (CC-BY-4.0). · mobil Skyline oleh ilvskf (CC-BY-4.0). · karakter Rani memakai model “Meshy AI Idol Character” (lisensi tidak tercantum). Model telah disederhanakan untuk ponsel.</p>
+  <p class="sub">Semua suara disintesis langsung oleh game. Kereta, nama, dan tempat bersifat fiksi untuk permainan.</p>
+  <button class="btn small" id="backAbout">Kembali</button>
+</div></div>
+
+<div id="hud" hidden>
+  <div id="tl">
+    <div id="clock">05:30</div>
+    <div class="chips"><span class="chip" id="shiftName">DINAS PAGI</span><button class="chip" id="wx" aria-label="Pilih cuaca">⛅ Berawan</button></div>
+    <span class="chip green" id="barState">PALANG TERBUKA</span>
+    <span class="chip red" id="sirState" hidden>SIRENE AKTIF</span>
+    <div id="comm">KIRI <i id="indL"></i><i id="indR"></i> KANAN</div>
+    <div id="trainInfo">Jalur aman</div>
+  </div>
+  <div id="hint" hidden></div>
+  <button id="bPause">II</button>
+  <button class="ib" id="bRadio" aria-label="Radio">📻<i id="radioBadge" hidden></i></button>
+  <button class="ib" id="bBook" aria-label="Buku laporan">📖<i id="bookBadge" hidden></i></button>
+  <div id="banner" hidden><b id="bName"></b><span id="bInfo"></span><span id="bInfo2"></span></div>
+  <div id="toasts"></div>
+  <div id="cross"></div>
+  <div id="prompt" hidden><span id="promptText"></span><i id="promptBar"></i></div>
+  <div id="hotbar">
+    <button class="slot" data-slot="1"><b>1</b><span class="flag" style="background:#e01818"></span>MERAH</button>
+    <button class="slot" data-slot="2"><b>2</b><span class="flag" style="background:#14b83c"></span>HIJAU</button>
+    <button class="slot" data-slot="3"><b>3</b><span style="font-size:19px">📣</span>TEGUR</button>
+  </div>
+  <div id="touch">
+    <div id="joy"><div id="knob"></div></div>
+    <button class="tb" id="bAct">INTER&shy;AKSI</button>
+    <button class="tb" id="bRun">LARI</button>
+    <button class="tb" id="bUse" hidden>PAKAI</button>
+  </div>
+</div>
+
+<div id="cctv" class="screen" hidden>
+  <div id="cctvHead"><span id="camTitle">MONITOR CCTV</span><span id="camStatus"></span></div>
+  <div class="cam">CAM 1 • JALAN SISI A<span class="ts"></span></div>
+  <div class="cam">CAM 2 • JALAN SISI B<span class="ts"></span></div>
+  <div class="cam">CAM 3 • REL 1<span class="ts"></span></div>
+  <div class="cam">CAM 4 • REL 2<span class="ts"></span></div>
+  <div id="cctvFoot"><button class="btn small" id="camPrev">◀</button><button class="btn small" id="camGrid">4 Kamera</button><button class="btn small" id="camNext">▶</button><button class="btn small primary" id="camClose">Tutup</button></div>
+</div>
+<div id="phone" class="screen" hidden><div class="card">
+  <h2>Telepon Pos</h2>
+  <div id="phoneMain" class="row"><button class="btn primary" id="emg">EMERGENCY CALL</button><button class="btn" id="callPPKA">Hubungi PPKA Stasiun</button></div>
+  <div id="phoneEmg" class="row" hidden><button class="btn primary" id="callAmb">AMBULANCE</button></div>
+  <button class="btn small" id="phoneClose">Tutup telepon</button>
+</div></div>
+<div id="radio" class="screen" hidden><div class="card rcard">
+  <div class="rhead"><b>RADIO OPERASIONAL</b><span class="freq">CH 04 • 151.250</span><button class="btn small" id="radioClose">Tutup</button></div>
+  <div id="radioLog"></div>
+  <div id="radioReply" class="row"></div>
+  <div class="row"><button class="btn small" id="rInfo">Info kereta berikutnya</button><button class="btn small" id="rKendala">Lapor kendala</button><button class="btn small" id="rCheck">Radio check</button></div>
+</div></div>
+<div id="book" class="screen" hidden><div class="paper">
+  <div class="rhead"><b>BUKU LAPORAN DINAS</b><button class="btn small" id="bookClose">Tutup</button></div>
+  <div class="tabs"><button class="tab" data-tab="ka">Perjalanan</button><button class="tab" data-tab="ev">Kejadian</button><button class="tab" data-tab="new">+ Catat</button><button class="tab" data-tab="hist">Riwayat</button></div>
+  <div id="bookBody"></div>
+</div></div>
+<div id="pause" class="screen" hidden><div class="card">
+  <h2>Jeda</h2>
+  <div class="row"><button class="btn primary" id="resume">Lanjutkan</button><button class="btn" id="pSettings">Settings</button></div>
+  <div class="row"><button class="btn small" id="endShift">Akhiri dinas &amp; lihat laporan</button><button class="btn small" id="quit">Ke menu utama</button></div>
+  <p class="sub">Menu latihan — munculkan kejadian tanpa menunggu:</p>
+  <div class="row"><button class="btn small" id="tTrain">Kereta datang</button><button class="btn small" id="tStall">Mogok</button><button class="btn small" id="tViol">Pelanggar</button><button class="btn small" id="tAcc">Kecelakaan</button><button class="btn small" id="tGlitch">Gangguan alat</button><button class="btn small" id="tNight">Pagi / malam</button><button class="btn small" id="tWx">Ganti cuaca</button><button class="btn small" id="tRekan">Panggil rekan</button><button class="btn small" id="tRani">Panggil Rani</button></div>
+</div></div>
+<div id="report" class="screen" hidden><div class="card">
+  <h2>Laporan Dinas</h2>
+  <div id="grade">A</div><p id="repScore" style="text-align:center;font-weight:700"></p><p id="repText" style="text-align:center"></p>
+  <table id="repRows"></table><div id="repLog"></div>
+  <button class="btn primary" id="again">Kembali ke menu</button>
+</div></div>
+
+<div id="wxp" class="screen" hidden><div class="card">
+  <h2>Pilih Cuaca</h2>
+  <div id="wxList"></div>
+  <button class="btn small" id="wxClose">Tutup</button>
+</div></div>
+<div id="talk" class="screen" hidden><div class="card">
+  <h2 id="talkName">NPC</h2><p id="talkText"></p><div id="talkOpts" class="row"></div>
+</div></div>
+<div id="endHud" hidden><p id="endText"></p><button class="btn small" id="endSkip">Lewati ▶▶</button></div>
+<div id="arrest" class="screen" hidden><div class="card">
+  <h2>ENDING: ANDA DITAHAN</h2>
+  <p>Anda diborgol dan dibawa polisi karena lalai menutup palang sehingga banyak orang celaka.</p>
+  <p id="arrestInfo" class="sub"></p>
+  <p class="sub">Tutup palang segera setelah alarm berbunyi. Kereta tidak bisa berhenti mendadak.</p>
+  <div class="row"><button class="btn primary" id="arrestRetry">Dinas lagi</button><button class="btn" id="arrestMenu">Menu utama</button></div>
+</div></div>
+<div id="rotate" class="screen" hidden><h2>Putar ponsel ke posisi mendatar</h2><p class="sub">Game ini dirancang untuk layar lanskap.</p><button class="btn primary" id="rotOk">Putar Layar</button></div>
+<div id="flash"></div>
+<div id="loading">Menyiapkan perlintasan…</div>
+<div id="err" hidden></div>
+<script src="js/db.js"></script>
+<script src="js/model_cc201.js"></script>
+<script src="js/model_cc206.js"></script>
+<script src="js/model_sonic.js"></script>
+<script src="js/model_bus.js"></script>
+<script src="js/model_taxi.js"></script>
+<script src="js/model_bajaj.js"></script>
+<script src="js/model_warung.js"></script>
+<script src="js/model_angkot.js"></script>
+<script src="js/model_truck.js"></script>
+<script src="js/model_mobil.js"></script>
+<script src="js/model_rani.js"></script>
+<script src="js/models.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/world.js"></script>
+<script src="js/locations.js"></script>
+<script src="js/actors.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/radio.js"></script>
+<script src="js/life.js"></script>
+<script src="js/ending.js"></script>
+<script src="js/rekan.js"></script>
+<script src="js/rani.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
